@@ -324,26 +324,26 @@ Por lo tanto la complejidad espacial es **O(n)**.
 
 ### Cómo se tomó la captura
 
-1. Se ejecutó el programa en modo depuración:
-   ```bash
-   node --inspect-brk index.js
-   ```
-2. Se abrió Chrome en `chrome://inspect` → **inspect**.
-3. El primer caso que ejecuta el archivo es `n = 1`, así que un breakpoint directo en el caso base se detendría ahí primero. Para llegar al caso `n = 3`:
-   - En la pestaña **Sources**, se puso un **breakpoint condicional** en la línea `hanoi(n, POSTE_ORIGEN, ...)` de `ejecutarHanoi` (clic derecho en el número de línea → *Add conditional breakpoint*) con la condición `n === 3`, y se presionó ▶ (Resume).
-   - Cuando el programa se detuvo ahí, se agregó un breakpoint normal en la línea `return;` del caso base y se presionó ▶ (Resume) otra vez.
-4. El programa se detuvo en el caso base dentro del caso `n = 3` y se capturó el panel **Call Stack**.
+1. Se abrió `index.js` en VS Code y se puso un breakpoint dentro de la función `hanoi`.
+2. Se ejecutó el programa con el depurador de VS Code (**Run and Debug**, Node.js).
+3. Se avanzó hasta que el programa se detuvo dentro de `hanoi` con `n = 3`, que es el caso `Enunciado 2` (`n = 3`, `imprimir = true`).
+4. Se capturó la ventana con los paneles **Variables**, **Call Stack** y **Debug Console**.
 
 ### Captura
 
-![Call Stack con n = 3](./call-stack.png)
+![Depuración de hanoi con n = 3](./call-stack.png)
 
 ### Qué se observa
 
-La pila muestra (de arriba hacia abajo):
+- En **Variables → Local: hanoi** se ven los parámetros de la llamada en la que se detuvo el programa: `n = 3`, `origen`, `destino`, `auxiliar` y el callback `alMover`.
+- En **Debug Console** se ve la salida del caso `n = 3`: los 7 movimientos, empezando por `Mover disco 1 de A a C` y `Mover disco 2 de A a B`, y `Total: 7`.
+
+### Cómo se comporta la pila
+
+Cada llamada a `hanoi` que aún no ha terminado ocupa un marco en el **Call Stack**. Al llegar al caso base con `n = 3`, la pila queda así (de arriba hacia abajo):
 
 ```
-hanoi          ← n = 0  (caso base, aquí se detuvo)
+hanoi          ← n = 0  (caso base)
 hanoi          ← n = 1
 hanoi          ← n = 2
 hanoi          ← n = 3
@@ -352,7 +352,7 @@ ejecutarCaso   ← imprime el título del caso
 (anonymous)    ← el módulo index.js
 ```
 
-Hay **4 llamadas a `hanoi` apiladas** (n + 1 = 4), lo que confirma la complejidad espacial **O(n)**. Al hacer clic en cada marco de la pila se puede ver en el panel **Scope** el valor de `n`, `origen`, `destino` y `auxiliar` de esa llamada.
+Nunca hay más de **n + 1 = 4 llamadas a `hanoi`** apiladas al mismo tiempo, lo que confirma la complejidad espacial **O(n)**.
 
 ---
 
